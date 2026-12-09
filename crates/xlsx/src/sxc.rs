@@ -399,7 +399,8 @@ impl Import {
                     let mut names = crate::read::SheetNames::default();
                     self.wb.sheets.iter().for_each(|s| names.insert(&s.name));
                     names
-                }.unique(original.trim_matches('\''), self.wb.sheets.len());
+                }
+                .unique(original.trim_matches('\''), self.wb.sheets.len());
                 if self.wb.check_sheet_name(&name, None).is_err() {
                     name = self.wb.next_sheet_name();
                 }

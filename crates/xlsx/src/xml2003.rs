@@ -315,10 +315,11 @@ impl<'a> Parser<'a> {
         let a = attrs(e)?;
         let original = a.get("Name").cloned().unwrap_or_default();
         let mut name = {
-                    let mut names = crate::read::SheetNames::default();
-                    self.wb.sheets.iter().for_each(|s| names.insert(&s.name));
-                    names
-                }.unique(&original, self.wb.sheets.len());
+            let mut names = crate::read::SheetNames::default();
+            self.wb.sheets.iter().for_each(|s| names.insert(&s.name));
+            names
+        }
+        .unique(&original, self.wb.sheets.len());
         if self.wb.check_sheet_name(&name, None).is_err() {
             name = self.wb.next_sheet_name();
         }

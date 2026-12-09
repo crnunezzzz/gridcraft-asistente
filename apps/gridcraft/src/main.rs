@@ -13,9 +13,9 @@ mod app_dirs;
 #[cfg(target_os = "macos")]
 mod apple_events;
 // The build channel's own parser and icon-path tests (build.rs compiles the same file by path).
+mod assistant_host;
 #[cfg(test)]
 mod build_channel;
-mod assistant_host;
 mod build_flavor;
 mod control_server;
 #[cfg(any(target_os = "windows", target_os = "macos", test))]

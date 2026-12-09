@@ -148,6 +148,12 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
         0,
         "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.".into(),
     );
+    // IA fork: frozen panes, which craft-xls does not report (`xls_panes`).
+    for (sheet, freeze) in wb.sheets.iter_mut().zip(crate::xls_panes::frozen_panes(bytes)) {
+        if freeze.is_some() {
+            std::sync::Arc::make_mut(sheet).freeze = freeze;
+        }
+    }
     Ok((wb, report))
 }
 
