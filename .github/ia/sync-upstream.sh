@@ -135,6 +135,9 @@ if [ "$merged" -eq 0 ]; then
     record_rev
     git commit --no-edit
 else
+    # The list is read before the loop: a `git diff` still running beside the loop's own git
+    # commands holds index.lock, and they fail with «Unable to create index.lock» (exit 128).
+    git diff --name-only --diff-filter=U > "$tmp/unmerged"
     while IFS= read -r f; do
         [ -n "$f" ] || continue
         case "$f" in
@@ -165,7 +168,7 @@ else
             *) continue ;;
         esac
         git add -- "$f"
-    done < <(git diff --name-only --diff-filter=U)
+    done < "$tmp/unmerged"
     record_rev
     remaining=$(git diff --name-only --diff-filter=U)
     if [ -n "$remaining" ]; then
