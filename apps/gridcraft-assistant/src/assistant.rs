@@ -938,7 +938,7 @@ impl Assistant {
             }
             section(ui, "Acceso a la IA");
             let before = self.settings.ai;
-            craft_ui::ComboBox::from_id_salt("ai_access").width(ui.available_width()).selected_text(if self.settings.ai { "Activado" } else { "Desactivado" }).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("ai_access").width(ui.available_width()).selected_text(if self.settings.ai { "Activado" } else { "Desactivado" }).show_ui(ui, |ui| {
                 ui.selectable_value(&mut self.settings.ai, true, "Activado");
                 ui.selectable_value(&mut self.settings.ai, false, "Desactivado");
             });
@@ -1017,7 +1017,7 @@ impl Assistant {
 
             section(ui, "Modelo y razonamiento");
             let model = self.model();
-            craft_ui::ComboBox::from_id_salt("assistant_model").width(ui.available_width()).selected_text(protocol::label_of(&model)).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("assistant_model").width(ui.available_width()).selected_text(protocol::label_of(&model)).show_ui(ui, |ui| {
                 for m in MODELS {
                     if ui.selectable_label(m.id == model, format!("{} — {}", m.label, m.hint)).clicked() {
                         self.settings.model = m.id.into();
@@ -1083,7 +1083,7 @@ impl Assistant {
         ui.label(RichText::new("Actualizaciones").strong().size(15.0).color(palette.strong));
         ui.add_space(6.0);
         let before = self.settings.updates;
-        craft_ui::ComboBox::from_id_salt("updates")
+        egui::ComboBox::from_id_salt("updates")
             .width(ui.available_width())
             .selected_text(if self.settings.updates { "Avisar de versiones nuevas" } else { "No buscar versiones nuevas" })
             .show_ui(ui, |ui| {
