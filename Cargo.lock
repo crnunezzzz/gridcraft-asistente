@@ -2892,7 +2892,7 @@ dependencies = [
  "serde",
  "serde_json",
  "zeroize",
- "zip 3.0.0",
+ "zip",
 ]
 
 [[package]]
@@ -2900,7 +2900,6 @@ name = "gridcraft-assistant"
 version = "0.20.0"
 dependencies = [
  "arboard",
- "craft-ui",
  "egui",
  "egui_kittest",
  "getrandom 0.3.4",
@@ -2916,7 +2915,7 @@ dependencies = [
  "serde_json",
  "ureq",
  "zeroize",
- "zip 3.0.0",
+ "zip",
 ]
 
 [[package]]

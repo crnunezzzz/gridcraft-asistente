@@ -222,7 +222,7 @@ fn read_part(zip: &mut zip::ZipArchive<Cursor<&[u8]>>, name: &str) -> Option<Str
 /// Text of a Word, Excel or PowerPoint file, or of an OpenDocument; with what it was.
 fn package_text(bytes: &[u8]) -> Result<(String, &'static str), String> {
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| "el archivo comprimido está dañado".to_owned())?;
-    let names: Vec<String> = zip.file_names().map(str::to_owned).collect();
+    let names: Vec<String> = zip.file_names().filter_map(Result::ok).map(|n| n.into_owned()).collect();
     let has = |n: &str| names.iter().any(|x| x == n);
     let mut out = String::new();
     if has("word/document.xml") {
