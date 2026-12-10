@@ -120,7 +120,7 @@ fn quattro_pro_and_symphony_use_the_same_reader_and_later_versions_are_refused()
     // An unknown version is not taken for a worksheet.
     assert_ne!(sniff(&worksheet(0x0999, &[])), Format::Lotus);
     assert!(read_lotus(b"not a worksheet").is_err());
-    let qpw = read_lotus(&crate::cfb::tests::build(&["NativeContent_MAIN"])).unwrap_err().to_string();
+    let qpw = read_lotus(&crate::tests::xls_tests::compound("NativeContent_MAIN", &[0; 8])).unwrap_err().to_string();
     assert!(qpw.contains("Quattro Pro for Windows"), "{qpw}");
 }
 

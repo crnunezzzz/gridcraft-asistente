@@ -938,7 +938,7 @@ impl Assistant {
             }
             section(ui, "Acceso a la IA");
             let before = self.settings.ai;
-            craft_ui::ComboBox::from_id_salt("ai_access").width(ui.available_width()).selected_text(if self.settings.ai { "Activado" } else { "Desactivado" }).show_ui(ui, |ui| {
+            dropdown(ui, if self.settings.ai { "Activado" } else { "Desactivado" }, |ui| {
                 ui.selectable_value(&mut self.settings.ai, true, "Activado");
                 ui.selectable_value(&mut self.settings.ai, false, "Desactivado");
             });
@@ -1017,7 +1017,7 @@ impl Assistant {
 
             section(ui, "Modelo y razonamiento");
             let model = self.model();
-            craft_ui::ComboBox::from_id_salt("assistant_model").width(ui.available_width()).selected_text(protocol::label_of(&model)).show_ui(ui, |ui| {
+            dropdown(ui, protocol::label_of(&model), |ui| {
                 for m in MODELS {
                     if ui.selectable_label(m.id == model, format!("{} — {}", m.label, m.hint)).clicked() {
                         self.settings.model = m.id.into();
@@ -1083,13 +1083,10 @@ impl Assistant {
         ui.label(RichText::new("Actualizaciones").strong().size(15.0).color(palette.strong));
         ui.add_space(6.0);
         let before = self.settings.updates;
-        craft_ui::ComboBox::from_id_salt("updates")
-            .width(ui.available_width())
-            .selected_text(if self.settings.updates { "Avisar de versiones nuevas" } else { "No buscar versiones nuevas" })
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut self.settings.updates, true, "Avisar de versiones nuevas");
-                ui.selectable_value(&mut self.settings.updates, false, "No buscar versiones nuevas");
-            });
+        dropdown(ui, if self.settings.updates { "Avisar de versiones nuevas" } else { "No buscar versiones nuevas" }, |ui| {
+            ui.selectable_value(&mut self.settings.updates, true, "Avisar de versiones nuevas");
+            ui.selectable_value(&mut self.settings.updates, false, "No buscar versiones nuevas");
+        });
         if before != self.settings.updates {
             self.actions.push(Action::SaveSettings);
         }
@@ -1517,6 +1514,12 @@ impl Assistant {
             },
         );
     }
+}
+
+/// A drop-down list as a menu button: the editors' combo box moved into their framework, and egui's
+/// own is disallowed here (clippy.toml), so the settings' choices open as a menu.
+fn dropdown(ui: &mut egui::Ui, text: impl Into<egui::WidgetText>, body: impl FnOnce(&mut egui::Ui)) {
+    ui.menu_button(text, body);
 }
 
 #[cfg(test)]

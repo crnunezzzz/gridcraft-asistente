@@ -314,7 +314,12 @@ impl<'a> Parser<'a> {
         }
         let a = attrs(e)?;
         let original = a.get("Name").cloned().unwrap_or_default();
-        let mut name = crate::read::SheetNames::of(&self.wb).unique(&original, self.wb.sheets.len());
+        let mut name = {
+            let mut names = crate::read::SheetNames::default();
+            self.wb.sheets.iter().for_each(|s| names.insert(&s.name));
+            names
+        }
+        .unique(&original, self.wb.sheets.len());
         if self.wb.check_sheet_name(&name, None).is_err() {
             name = self.wb.next_sheet_name();
         }
@@ -550,10 +555,10 @@ impl<'a> Parser<'a> {
 /// on Excel's day zero, `1899-12-31`.
 fn date_time(s: &str) -> Option<f64> {
     if let Some(time) = s.strip_prefix("1899-12-31T") {
-        let (serial, _) = crate::ods::parse_date(&format!("1900-01-01T{time}"))?;
+        let (serial, _) = crate::sxc::parse_date(&format!("1900-01-01T{time}"))?;
         return Some(serial - 1.0);
     }
-    crate::ods::parse_date(s).map(|(serial, _)| serial)
+    crate::sxc::parse_date(s).map(|(serial, _)| serial)
 }
 
 /// Applies one child element of a `Style` to the style.

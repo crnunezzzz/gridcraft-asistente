@@ -148,6 +148,12 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
         0,
         "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.".into(),
     );
+    // IA fork: frozen panes, which craft-xls does not report (`xls_panes`).
+    for (sheet, freeze) in wb.sheets.iter_mut().zip(crate::xls_panes::frozen_panes(bytes)) {
+        if freeze.is_some() {
+            std::sync::Arc::make_mut(sheet).freeze = freeze;
+        }
+    }
     Ok((wb, report))
 }
 
@@ -227,11 +233,13 @@ fn sheet_of(s: &x::Sheet, styles: &[StyleId], unparsed: &mut bool) -> Sheet {
         let px = col_width_to_px(f64::from(c.width) / 256.0);
         let info = LineInfo {
             size: (c.custom_width || px != sheet.default_col_width).then_some(px),
+            // fUserSet. craft-xls does not expose fBestFit, so a width AutoFit stored with both
+            // flags also counts as set by hand here (#1077).
+            custom: c.custom_width,
             hidden: c.hidden,
             outline: c.outline,
             collapsed: c.collapsed,
             style: c.format.map(|f| style(Some(f))).filter(|&id| id != StyleId::DEFAULT),
-            ..LineInfo::default()
         };
         if info != LineInfo::default() {
             sheet.cols.insert(u32::from(col), info);
@@ -443,6 +451,7 @@ fn style_of(f: &x::CellFormat) -> Style {
             indent: a.indent,
             rotation: a.rotation,
             reading_order: None,
+            padding: [None; 4],
         },
         borders: Borders {
             left: line(b.left),
