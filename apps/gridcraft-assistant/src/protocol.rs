@@ -326,7 +326,9 @@ impl Thread {
                 }
                 let mut request = json!({"op":"http","provider":"anthropic","url":"https://api.anthropic.com/v1/messages","body":body});
                 // A request a safety classifier declines is re-run on a fallback model instead.
-                if !degrade.no_fallback && ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1"].contains(&self.model.as_str()) {
+                if !degrade.no_fallback
+                    && ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1"].contains(&self.model.as_str())
+                {
                     request["body"]["fallbacks"] = json!("default");
                     request["beta"] = json!("server-side-fallback-2026-07-01");
                 }
@@ -552,7 +554,12 @@ mod tests {
 
     #[test]
     fn december_2026_lineup_routes_to_its_provider() {
-        for (id, provider) in [("claude-fable-5-2", Provider::Anthropic), ("gpt-6.2-sol", Provider::OpenAi), ("gpt-6.3-astra", Provider::OpenAi), ("gpt-6.1-terra", Provider::OpenAi)] {
+        for (id, provider) in [
+            ("claude-fable-5-2", Provider::Anthropic),
+            ("gpt-6.2-sol", Provider::OpenAi),
+            ("gpt-6.3-astra", Provider::OpenAi),
+            ("gpt-6.1-terra", Provider::OpenAi),
+        ] {
             assert_eq!(model(id).unwrap().provider, provider, "{id}");
         }
         assert_eq!(Provider::OpenAi.default_model(), "gpt-6.2-sol");
