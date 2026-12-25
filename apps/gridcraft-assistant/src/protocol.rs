@@ -50,7 +50,7 @@ impl Provider {
     }
     pub fn default_model(self) -> &'static str {
         match self {
-            Provider::OpenAi => "gpt-6-sol",
+            Provider::OpenAi => "gpt-6.2-sol",
             Provider::Anthropic => "claude-opus-5-5",
         }
     }
@@ -80,11 +80,11 @@ pub const MODELS: &[Model] = &[
     Model { id: "claude-opus-5-5", label: "Claude Opus 5.5", hint: "Recomendado", provider: Provider::Anthropic },
     Model { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", hint: "Rápido y capaz", provider: Provider::Anthropic },
     Model { id: "claude-haiku-5-5", label: "Claude Haiku 5.5", hint: "El más rápido y económico", provider: Provider::Anthropic },
-    Model { id: "claude-fable-5-1", label: "Claude Fable 5.1", hint: "Máxima capacidad", provider: Provider::Anthropic },
-    Model { id: "gpt-6-sol", label: "GPT-6 Sol", hint: "Recomendado", provider: Provider::OpenAi },
-    Model { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", hint: "Muy capaz", provider: Provider::OpenAi },
+    Model { id: "claude-fable-5-2", label: "Claude Fable 5.2", hint: "Máxima capacidad", provider: Provider::Anthropic },
+    Model { id: "gpt-6.2-sol", label: "GPT-6.2 Sol", hint: "Recomendado", provider: Provider::OpenAi },
+    Model { id: "gpt-6.1-terra", label: "GPT-6.1 Terra", hint: "Equilibrado y económico", provider: Provider::OpenAi },
     Model { id: "gpt-6-luna", label: "GPT-6 Luna", hint: "Rápido y económico", provider: Provider::OpenAi },
-    Model { id: "gpt-6-astra", label: "GPT-6 Astra", hint: "Máxima capacidad", provider: Provider::OpenAi },
+    Model { id: "gpt-6.3-astra", label: "GPT-6.3 Astra", hint: "Máxima capacidad", provider: Provider::OpenAi },
 ];
 
 /// With the ChatGPT plan: no model named, Codex picks the plan's default.
@@ -326,7 +326,9 @@ impl Thread {
                 }
                 let mut request = json!({"op":"http","provider":"anthropic","url":"https://api.anthropic.com/v1/messages","body":body});
                 // A request a safety classifier declines is re-run on a fallback model instead.
-                if !degrade.no_fallback && ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-1"].contains(&self.model.as_str()) {
+                if !degrade.no_fallback
+                    && ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1"].contains(&self.model.as_str())
+                {
                     request["body"]["fallbacks"] = json!("default");
                     request["beta"] = json!("server-side-fallback-2026-07-01");
                 }
@@ -548,6 +550,23 @@ mod tests {
         assert!(validate_params(&json!({"options":[{"filePath":"/private/key"}]}), 0).is_err());
         assert!(validate_params(&json!({"anchor":{"story":"Body","path":[0,2,1],"off":3}}), 0).is_ok());
         assert!(!command_allowed("tools.macros"));
+    }
+
+    #[test]
+    fn december_2026_lineup_routes_to_its_provider() {
+        for (id, provider) in [
+            ("claude-fable-5-2", Provider::Anthropic),
+            ("gpt-6.2-sol", Provider::OpenAi),
+            ("gpt-6.3-astra", Provider::OpenAi),
+            ("gpt-6.1-terra", Provider::OpenAi),
+        ] {
+            assert_eq!(model(id).unwrap().provider, provider, "{id}");
+        }
+        assert_eq!(Provider::OpenAi.default_model(), "gpt-6.2-sol");
+        // Ids saved before the menu changed still go to the right provider.
+        for id in ["claude-fable-5-1", "gpt-6-sol", "gpt-6.1-sol", "gpt-6-astra"] {
+            assert_eq!(provider_of(id), if id.starts_with("claude") { Provider::Anthropic } else { Provider::OpenAi }, "{id}");
+        }
     }
 
     #[test]
